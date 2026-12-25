@@ -29,12 +29,19 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Extract source
+        run: |
+          mkdir -p "$RUNNER_TEMP/jarvis"
+          unzip -o JARVIS_LocalFirst_Android10_source.zip -d "$RUNNER_TEMP/jarvis"
+
       - name: Build APK
-        run: gradle :app:assembleDebug --stacktrace
+        run: |
+          cd "$RUNNER_TEMP/jarvis"
+          gradle :app:assembleDebug --stacktrace
 
       - name: Download JARVIS APK
         uses: actions/upload-artifact@v4
         with:
           name: JARVIS-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: ${{ runner.temp }}/jarvis/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
